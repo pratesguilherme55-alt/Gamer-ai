@@ -1,0 +1,42 @@
+
+name: Build Gamer AI APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'Gamer_AI_Starter_v0.2.zip'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+
+      - name: Extract project
+        run: unzip -q Gamer_AI_Starter_v0.2.zip
+
+      - name: Build APK
+        working-directory: gamer_ai_starter
+        run: |
+          flutter pub get
+          flutter build apk --release
+
+      - name: Save APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Gamer-AI-APK
+          path: gamer_ai_starter/build/app/outputs/flutter-apk/app-release.apk
